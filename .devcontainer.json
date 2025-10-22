@@ -1,6 +1,7 @@
 {
     "name": "CentOS",
     "image": "tdesktop:centos_env",
+    "remoteUser": "root",
     "customizations": {
         "vscode": {
             "settings": {

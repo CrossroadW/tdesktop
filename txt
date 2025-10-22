@@ -1,0 +1,8 @@
+docker run --rm -it \
+    -u root \
+    -v "$PWD:/usr/src/tdesktop" \
+    -e CONFIG=Debug \
+    tdesktop:centos_env \
+    /usr/src/tdesktop/Telegram/build/docker/centos_env/build.sh \
+    -D TDESKTOP_API_ID=28331285 \
+    -D TDESKTOP_API_HASH=e851d72bd7c0497110f9f18b3077eb11

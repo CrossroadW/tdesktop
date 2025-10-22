@@ -10,11 +10,21 @@
 # syntax=docker/dockerfile:1
 
 FROM rockylinux:8 AS builder
+ENV CMAKE_BUILD_PARALLEL_LEVEL 8
 ENV LANG C.UTF-8
 ENV PATH /opt/rh/{{ TOOLSET }}/root/usr/bin:$PATH
 ENV LIBRARY_PATH /opt/rh/{{ TOOLSET }}/root/usr/lib64:/opt/rh/{{ TOOLSET }}/root/usr/lib:/usr/local/lib64:/usr/local/lib:/lib64:/lib:/usr/lib64:/usr/lib
 ENV LD_LIBRARY_PATH $LIBRARY_PATH
 ENV PKG_CONFIG_PATH /opt/rh/{{ TOOLSET }}/root/usr/lib64/pkgconfig:/opt/rh/{{ TOOLSET }}/root/usr/lib/pkgconfig:/usr/local/lib64/pkgconfig:/usr/local/lib/pkgconfig:/usr/local/share/pkgconfig
+RUN sed -e 's|^mirrorlist=|#mirrorlist=|g' \
+-e 's|^#baseurl=http://dl.rockylinux.org/$contentdir|baseurl=https://mirrors.aliyun.com/rockylinux|g' \
+-i.bak \
+/etc/yum.repos.d/Rocky-*.repo
+
+dnf makecache
+
+RUN python -m pip install -i https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple --upgrade pip\
+&& pip config set global.index-url https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple
 
 RUN dnf -y install epel-release \
 	&& dnf config-manager --set-enabled powertools \
@@ -84,7 +94,7 @@ RUN git clone -b v21.9 --depth=1 --recursive --shallow-submodules {{ GIT }}/prot
 		-Dprotobuf_BUILD_PROTOBUF_BINARIES=ON \
 		-Dprotobuf_BUILD_LIBPROTOC=ON \
 		-Dprotobuf_WITH_ZLIB=OFF \
-	&& cmake --build build --parallel \
+	&& cmake --build build --parallel 8\
 	&& DESTDIR="{{ LibrariesPath }}/protobuf-cache" cmake --install build \
 	&& cd .. \
 	&& rm -rf protobuf
@@ -107,7 +117,7 @@ RUN git clone -b v1.1.0 --depth=1 {{ GIT }}/google/brotli.git \
 		-DCMAKE_BUILD_TYPE=None \
 		-DBUILD_SHARED_LIBS=OFF \
 		-DBROTLI_DISABLE_TESTS=ON \
-	&& cmake --build build --parallel \
+	&& cmake --build build --parallel 8\
 	&& DESTDIR="{{ LibrariesPath }}/brotli-cache" cmake --install build \
 	&& cd .. \
 	&& rm -rf brotli
@@ -120,7 +130,7 @@ RUN git clone -b 1.0.7 --depth=1 {{ GIT }}/google/highway.git \
 		-DBUILD_TESTING=OFF \
 		-DHWY_ENABLE_CONTRIB=OFF \
 		-DHWY_ENABLE_EXAMPLES=OFF \
-	&& cmake --build build --parallel \
+	&& cmake --build build --parallel 8\
 	&& DESTDIR="{{ LibrariesPath }}/highway-cache" cmake --install build \
 	&& cd .. \
 	&& rm -rf highway
@@ -167,7 +177,7 @@ RUN git clone -b v1.0.15 --depth=1 {{ GIT }}/strukturag/libde265.git \
 		-DBUILD_SHARED_LIBS=OFF \
 		-DENABLE_DECODER=OFF \
 		-DENABLE_SDL=OFF \
-	&& cmake --build . --parallel \
+	&& cmake --build . --parallel 8\
 	&& DESTDIR="{{ LibrariesPath }}/libde265-cache" cmake --install . \
 	&& cd .. \
 	&& rm -rf libde265
@@ -206,7 +216,7 @@ RUN git clone -b chrome-m116-5845 --depth=1 {{ GIT }}/webmproject/libwebp.git \
 		-DWEBP_BUILD_WEBPMUX=OFF \
 		-DWEBP_BUILD_WEBPINFO=OFF \
 		-DWEBP_BUILD_EXTRAS=OFF \
-	&& cmake --build build --parallel \
+	&& cmake --build build --parallel 8\
 	&& DESTDIR="{{ LibrariesPath }}/libwebp-cache" cmake --install build \
 	&& cd .. \
 	&& rm -rf libwebp
